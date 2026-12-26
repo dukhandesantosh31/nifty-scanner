@@ -57,6 +57,14 @@ def ema(s, n):
 def download(tickers, interval, period):
     df = yf.download(tickers, interval=interval, period=period, group_by="ticker",
                      auto_adjust=False, progress=False, threads=True)
+    # retry tickers that failed (yfinance sometimes hits "database is locked")
+    missing = [t for t in tickers if t not in df.columns.get_level_values(0) or df[t]["Close"].dropna().empty]
+    if missing:
+        df2 = yf.download(missing, interval=interval, period=period, group_by="ticker",
+                          auto_adjust=False, progress=False, threads=False)
+        if len(missing) == 1:
+            df2.columns = pd.MultiIndex.from_product([missing, df2.columns.get_level_values(-1)])
+        df = df.drop(columns=[c for c in df.columns if c[0] in missing], errors="ignore").join(df2, how="outer")
     if df.index.tz is None:
         df.index = df.index.tz_localize("UTC")
     df.index = df.index.tz_convert(IST)
