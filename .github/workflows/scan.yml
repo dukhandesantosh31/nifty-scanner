@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/5 3-10 * * 1-5"   # every 5 min, 9:00-16:00 IST, Mon-Fri (script skips outside 9:15-15:40)
   workflow_dispatch:
+    inputs:
+      replay_date:
+        description: "Test: replay a past day YYYY-MM-DD (blank = live)"
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency: scan
@@ -20,6 +25,7 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          FORCE_DATE: ${{ github.event.inputs.replay_date }}
       - name: save state
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com

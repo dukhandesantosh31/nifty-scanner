@@ -138,7 +138,8 @@ def main():
                  f"15m RSI>80 at {arm_t:%H:%M} → 5m EMA5 crossed below EMA20 at {x_t:%H:%M}\n"
                  f"https://www.tradingview.com/chart/?symbol=NSE:{sym.replace('&', '_').replace('-', '_')}")
 
-    json.dump(state, open(STATE_FILE, "w"))
+    if not os.environ.get("FORCE_DATE"):
+        json.dump(state, open(STATE_FILE, "w"))
     print(f"{now:%H:%M} checked {len(syms)} stocks, {new} new alerts")
 
 
