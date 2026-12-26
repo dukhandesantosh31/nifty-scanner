@@ -23,8 +23,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python scanner.py
         env:
-          TG_TOKEN: ${{ secrets.TG_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN || vars.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || vars.TG_CHAT_ID }}
           FORCE_DATE: ${{ github.event.inputs.replay_date }}
       - name: save state
         run: |
