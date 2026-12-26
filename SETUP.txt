@@ -1,0 +1,22 @@
+SETUP (one time, about 10 minutes, all from your phone browser)
+
+1) TELEGRAM BOT
+ - Open Telegram, search @BotFather, send /newbot, give it any name.
+ - Copy the token it gives you (looks like 123456:ABC-xyz...).
+ - Open your new bot and press Start / send "hi".
+ - Open this link in a browser (put your token in):
+   https://api.telegram.org/bot<TOKEN>/getUpdates
+   Find "chat":{"id":XXXXXXXX  -> that number is your CHAT ID.
+
+2) GITHUB (free)
+ - Sign up at github.com, tap + > New repository, name it nifty-scanner, Public, create.
+ - "Add file > Upload files": upload scanner.py, requirements.txt.
+ - "Add file > Create new file": name it  .github/workflows/scan.yml  and paste the scan.yml content.
+ - Settings > Secrets and variables > Actions > New repository secret:
+     TG_TOKEN   = your bot token
+     TG_CHAT_ID = your chat id
+ - Actions tab > enable workflows > nifty200-rsi-fade > Run workflow (test).
+
+It then runs by itself every 5 minutes, Mon-Fri, 9:15 to 3:40 IST.
+Note: GitHub's scheduler can start runs a few minutes late at busy times.
+The script recomputes the whole day each run, so no signal is missed, only delayed.
