@@ -1,5 +1,5 @@
 """
-Nifty 200 RSI Fade Alert
+Nifty 200 RSI Alert (both sides)
 ------------------------
 Intraday only. For each Nifty 200 stock, on today's candles:
   1. ARM   : 15-min RSI(14) crosses above 80 (closed candle).
@@ -21,7 +21,7 @@ import requests
 import yfinance as yf
 
 IST = ZoneInfo("Asia/Kolkata")
-RSI_LEN, RSI_LEVEL = 14, 80
+RSI_LEN, RSI_LEVEL, RSI_LOW = 14, 80, 20
 EMA_FAST, EMA_SLOW = 5, 20
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 LIST_URLS = [
@@ -86,13 +86,21 @@ def send(text):
     print("telegram", r.status_code)
 
 
-def signals_for(c15, c5, today):
-    """Return list of (arm_time, cross_time, price) for today."""
+def signals_for(c15, c5, today, side="bear"):
+    """Return list of (arm_time, cross_time, price) for today.
+    bear: RSI crosses above 80, then EMA5 crosses below EMA20.
+    bull: RSI crosses below 20, then EMA5 crosses above EMA20."""
     r = rsi(c15)
-    arms = r[(r > RSI_LEVEL) & (r.shift(1) <= RSI_LEVEL)]
+    if side == "bear":
+        arms = r[(r > RSI_LEVEL) & (r.shift(1) <= RSI_LEVEL)]
+    else:
+        arms = r[(r < RSI_LOW) & (r.shift(1) >= RSI_LOW)]
     arms = [t for t in arms.index if t.date() == today]
     f, s = ema(c5, EMA_FAST), ema(c5, EMA_SLOW)
-    xdn = c5[(f < s) & (f.shift(1) >= s.shift(1))]
+    if side == "bear":
+        xdn = c5[(f < s) & (f.shift(1) >= s.shift(1))]
+    else:
+        xdn = c5[(f > s) & (f.shift(1) <= s.shift(1))]
     xdn = xdn[[t.date() == today for t in xdn.index]]
     out, armed_at = [], None
     events = sorted([(t + pd.Timedelta(minutes=15), "arm", t) for t in arms] +
@@ -136,14 +144,19 @@ def main():
             continue
         if len(c15) < 30 or len(c5) < 30:
             continue
-        for arm_t, x_t, px in signals_for(c15, c5, today):
-            key = f"{sym}|{x_t:%H:%M}"
+        for side in ("bear", "bull"):
+          for arm_t, x_t, px in signals_for(c15, c5, today, side):
+            key = f"{sym}|{side}|{x_t:%H:%M}"
             if key in state["sent"]:
                 continue
             state["sent"].append(key)
             new += 1
-            send(f"🔻 {sym}  ₹{px:.2f}\n"
-                 f"15m RSI>80 at {arm_t:%H:%M} → 5m EMA5 crossed below EMA20 at {x_t:%H:%M}\n"
+            if side == "bear":
+                head, cond, cross = "🔻 SHORT", "RSI>80", "EMA5 crossed below EMA20"
+            else:
+                head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
+            send(f"{head} {sym}  ₹{px:.2f}\n"
+                 f"15m {cond} at {arm_t:%H:%M} → 5m {cross} at {x_t:%H:%M}\n"
                  f"https://www.tradingview.com/chart/?symbol=NSE:{sym.replace('&', '_').replace('-', '_')}")
 
     if not os.environ.get("FORCE_DATE"):
