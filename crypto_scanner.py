@@ -1,0 +1,174 @@
+"""
+Crypto RSI Extreme + EMA Cross Alert (CoinDCX USDT futures, every coin)
+-----------------------------------------------------------------------
+Both sides, per coin, on the current day (day resets 05:30 IST = 00:00 UTC):
+  BEARISH: 15-min RSI(14) crosses ABOVE 80 -> arms short.
+           Alert on first closed 5-min candle after that where EMA5 crosses BELOW EMA20.
+  BULLISH: 15-min RSI(14) crosses BELOW 20 -> arms long.
+           Alert on first closed 5-min candle after that where EMA5 crosses ABOVE EMA20.
+  RSI is not rechecked after arming. After an alert, a fresh RSI cross is needed to re-arm.
+
+Data: CoinDCX public candles (no key needed). Telegram via TG_TOKEN / TG_CHAT_ID.
+FORCE_DATE=YYYY-MM-DD replays a past UTC day (no state saved).
+"""
+import json, os, time, datetime as dt
+from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
+
+import pandas as pd
+import requests
+
+IST = ZoneInfo("Asia/Kolkata")
+UTC = dt.timezone.utc
+RSI_LEN, RSI_HI, RSI_LO = 14, 80, 20
+EMA_FAST, EMA_SLOW = 5, 20
+STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crypto_state.json")
+INSTR_URL = "https://api.coindcx.com/exchange/v1/derivatives/futures/data/active_instruments"
+CANDLE_URL = "https://public.coindcx.com/market_data/candlesticks"
+S = requests.Session()
+S.headers["User-Agent"] = "Mozilla/5.0"
+
+
+def instruments():
+    r = S.get(INSTR_URL, timeout=30)
+    r.raise_for_status()
+    skip = {"B-USDC_USDT", "B-FDUSD_USDT", "B-TUSD_USDT", "B-DAI_USDT", "B-USDE_USDT", "B-USD1_USDT"}
+    return sorted(p for p in r.json() if p.endswith("_USDT") and p not in skip)
+
+
+def candles(pair, res, start, end):
+    for attempt in range(3):
+        try:
+            r = S.get(CANDLE_URL, params={"pair": pair, "from": int(start.timestamp()),
+                                          "to": int(end.timestamp()), "resolution": res, "pcode": "f"},
+                      timeout=20)
+            if r.status_code == 429:
+                time.sleep(2 + attempt * 3); continue
+            r.raise_for_status()
+            d = r.json().get("data") or []
+            if not d:
+                return pd.Series(dtype=float)
+            s = pd.Series({pd.Timestamp(x["time"], unit="ms", tz="UTC"): float(x["close"]) for x in d})
+            return s.sort_index()
+        except Exception as e:
+            if attempt == 2:
+                print("fail", pair, res, e)
+            time.sleep(1 + attempt)
+    return None
+
+
+def rsi(close, n=RSI_LEN):
+    d = close.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+def ema(s, n):
+    return s.ewm(span=n, adjust=False).mean()
+
+
+def closed_only(s, minutes, now):
+    return s[s.index + pd.Timedelta(minutes=minutes) <= now]
+
+
+def signals_for(c15, c5, day_start, side):
+    r = rsi(c15)
+    if side == "bear":
+        arms = r[(r > RSI_HI) & (r.shift(1) <= RSI_HI)]
+    else:
+        arms = r[(r < RSI_LO) & (r.shift(1) >= RSI_LO)]
+    arms = [t for t in arms.index if t >= day_start]
+    f, s = ema(c5, EMA_FAST), ema(c5, EMA_SLOW)
+    if side == "bear":
+        x = c5[(f < s) & (f.shift(1) >= s.shift(1))]
+    else:
+        x = c5[(f > s) & (f.shift(1) <= s.shift(1))]
+    x = [t for t in x.index if t >= day_start]
+    events = sorted([(t + pd.Timedelta(minutes=15), 0, t) for t in arms] +
+                    [(t + pd.Timedelta(minutes=5), 1, t) for t in x])
+    out, armed = [], None
+    for close_t, kind, t in events:
+        if kind == 0 and armed is None:
+            armed = t
+        elif kind == 1 and armed is not None and close_t > armed + pd.Timedelta(minutes=15):
+            out.append((armed, t, float(c5.loc[t])))
+            armed = None
+    return out
+
+
+def send(text):
+    tok, chat = os.environ.get("TG_TOKEN"), os.environ.get("TG_CHAT_ID")
+    if not tok or not chat:
+        print("[no telegram creds] " + text.replace("\n", " | ")); return
+    r = S.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+               data={"chat_id": chat, "text": text, "disable_web_page_preview": True}, timeout=20)
+    print("telegram", r.status_code)
+    time.sleep(0.05)
+
+
+def fmt_px(p):
+    return f"{p:,.2f}" if p >= 100 else (f"{p:.4f}" if p >= 1 else f"{p:.8g}")
+
+
+def main():
+    if os.environ.get("FORCE_DATE"):
+        day = dt.date.fromisoformat(os.environ["FORCE_DATE"])
+        day_start = dt.datetime.combine(day, dt.time(0, 0), UTC)
+        now = day_start + dt.timedelta(days=1)
+    else:
+        now = dt.datetime.now(UTC)
+        day_start = dt.datetime.combine(now.date(), dt.time(0, 0), UTC)
+    ds = pd.Timestamp(day_start)
+    nowt = pd.Timestamp(now)
+
+    state = {}
+    if os.path.exists(STATE_FILE):
+        state = json.load(open(STATE_FILE))
+    if state.get("date") != str(day_start.date()):
+        state = {"date": str(day_start.date()), "sent": []}
+
+    pairs = instruments()
+
+    def work(pair):
+        c15 = candles(pair, "15", day_start - dt.timedelta(days=3), now)
+        c5 = candles(pair, "5", day_start - dt.timedelta(hours=12), now)
+        if c15 is None or c5 is None:
+            return pair, None
+        return pair, (closed_only(c15, 15, nowt), closed_only(c5, 5, nowt))
+
+    with ThreadPoolExecutor(8) as ex:
+        results = list(ex.map(work, pairs))
+
+    new = ok = 0
+    for pair, data in results:
+        if data is None:
+            continue
+        c15, c5 = data
+        if len(c15) < 40 or len(c5) < 30:
+            continue
+        ok += 1
+        coin = pair[2:].replace("_USDT", "")
+        for side in ("bear", "bull"):
+            for arm_t, x_t, px in signals_for(c15, c5, ds, side):
+                key = f"{pair}|{side}|{x_t:%H:%M}"
+                if key in state["sent"]:
+                    continue
+                state["sent"].append(key)
+                new += 1
+                a, xx = arm_t.tz_convert(IST), x_t.tz_convert(IST)
+                if side == "bear":
+                    head, cond, cross = "🔻 SHORT", "RSI>80", "EMA5 crossed below EMA20"
+                else:
+                    head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
+                send(f"{head} {coin}USDT  {fmt_px(px)}\n"
+                     f"15m {cond} at {a:%H:%M} → 5m {cross} at {xx:%H:%M} IST\n"
+                     f"https://www.tradingview.com/chart/?symbol=BINANCE:{coin}USDT.P")
+
+    if not os.environ.get("FORCE_DATE"):
+        json.dump(state, open(STATE_FILE, "w"))
+    print(f"{now.astimezone(IST):%d-%b %H:%M} IST: checked {ok}/{len(pairs)} coins, {new} new alerts")
+
+
+if __name__ == "__main__":
+    main()

@@ -31,4 +31,6 @@ jobs:
           git config user.name bot; git config user.email bot@users.noreply.github.com
           [ -f state.json ] || exit 0
           git add state.json
-          git diff --cached --quiet || (git commit -m "state" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "state"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done
