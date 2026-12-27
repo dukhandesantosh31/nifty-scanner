@@ -155,6 +155,9 @@ def main():
                 if key in state["sent"]:
                     continue
                 state["sent"].append(key)
+                # live: skip stale signals (first run / long gaps) so Telegram isn't flooded
+                if not os.environ.get("FORCE_DATE") and x_t + pd.Timedelta(minutes=5) < nowt - pd.Timedelta(minutes=45):
+                    continue
                 new += 1
                 a, xx = arm_t.tz_convert(IST), x_t.tz_convert(IST)
                 if side == "bear":
