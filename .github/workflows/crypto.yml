@@ -1,7 +1,7 @@
 name: crypto-rsi-ema
 on:
   schedule:
-    - cron: "*/5 * * * *"   # every 5 min, 24/7 (day resets 05:30 IST)
+    - cron: "*/30 * * * *"   # keeps one long job alive; the job itself scans every 5 min
   workflow_dispatch:
     inputs:
       replay_date:
@@ -14,7 +14,7 @@ concurrency: crypto
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,17 +22,9 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install pandas requests
-      - run: python crypto_scanner.py
+      - run: ./loop.sh crypto_scanner.py crypto_state.json 340
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || vars.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || vars.TG_CHAT_ID }}
           FORCE_DATE: ${{ github.event.inputs.replay_date }}
           MIN_VOL_USD: ${{ vars.MIN_VOL_USD }}
-      - name: save state
-        run: |
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          [ -f crypto_state.json ] || exit 0
-          git add crypto_state.json
-          git diff --cached --quiet && exit 0
-          git commit -m "crypto state"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done

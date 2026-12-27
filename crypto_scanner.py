@@ -163,7 +163,7 @@ def main():
                     continue
                 state["sent"].append(key)
                 # live: skip stale signals (first run / long gaps) so Telegram isn't flooded
-                if not os.environ.get("FORCE_DATE") and x_t + pd.Timedelta(minutes=5) < nowt - pd.Timedelta(minutes=45):
+                if not os.environ.get("FORCE_DATE") and x_t + pd.Timedelta(minutes=5) < nowt - pd.Timedelta(minutes=20):
                     continue
                 new += 1
                 a, xx = arm_t.tz_convert(IST), x_t.tz_convert(IST)

@@ -1,7 +1,7 @@
 name: nifty200-rsi-fade
 on:
   schedule:
-    - cron: "*/5 3-10 * * 1-5"   # every 5 min, 9:00-16:00 IST, Mon-Fri (script skips outside 9:15-15:40)
+    - cron: "*/30 3-9 * * 1-5"   # 9:00-15:30 IST Mon-Fri; keeps one long job alive that scans every 5 min until 15:41
   workflow_dispatch:
     inputs:
       replay_date:
@@ -14,6 +14,7 @@ concurrency: scan
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,16 +22,8 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python scanner.py
+      - run: ./loop.sh scanner.py state.json 340 1541
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || vars.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || vars.TG_CHAT_ID }}
           FORCE_DATE: ${{ github.event.inputs.replay_date }}
-      - name: save state
-        run: |
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          [ -f state.json ] || exit 0
-          git add state.json
-          git diff --cached --quiet && exit 0
-          git commit -m "state"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 3; done
