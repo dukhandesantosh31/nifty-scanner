@@ -22,6 +22,7 @@ IST = ZoneInfo("Asia/Kolkata")
 UTC = dt.timezone.utc
 RSI_LEN, RSI_HI, RSI_LO = 14, 80, 20
 EMA_FAST, EMA_SLOW = 5, 20
+MIN_VOL_USD = float(os.environ.get("MIN_VOL_USD") or 10_000_000)  # 24h USDT turnover filter
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crypto_state.json")
 INSTR_URL = "https://api.coindcx.com/exchange/v1/derivatives/futures/data/active_instruments"
 CANDLE_URL = "https://public.coindcx.com/market_data/candlesticks"
@@ -47,9 +48,11 @@ def candles(pair, res, start, end):
             r.raise_for_status()
             d = r.json().get("data") or []
             if not d:
-                return pd.Series(dtype=float)
-            s = pd.Series({pd.Timestamp(x["time"], unit="ms", tz="UTC"): float(x["close"]) for x in d})
-            return s.sort_index()
+                return pd.DataFrame(columns=["close", "volume"], dtype=float)
+            df = pd.DataFrame({"close": [float(x["close"]) for x in d],
+                               "volume": [float(x["volume"]) for x in d]},
+                              index=pd.to_datetime([x["time"] for x in d], unit="ms", utc=True))
+            return df.sort_index()
         except Exception as e:
             if attempt == 2:
                 print("fail", pair, res, e)
@@ -147,6 +150,10 @@ def main():
         c15, c5 = data
         if len(c15) < 40 or len(c5) < 30:
             continue
+        last = c15.iloc[-96:]
+        if (last["volume"] * last["close"]).sum() < MIN_VOL_USD:
+            continue
+        c15, c5 = c15["close"], c5["close"]
         ok += 1
         coin = pair[2:].replace("_USDT", "")
         for side in ("bear", "bull"):
@@ -170,7 +177,7 @@ def main():
 
     if not os.environ.get("FORCE_DATE"):
         json.dump(state, open(STATE_FILE, "w"))
-    print(f"{now.astimezone(IST):%d-%b %H:%M} IST: checked {ok}/{len(pairs)} coins, {new} new alerts")
+    print(f"{now.astimezone(IST):%d-%b %H:%M} IST: checked {ok}/{len(pairs)} coins (24h vol >= ${MIN_VOL_USD/1e6:g}M), {new} new alerts")
 
 
 if __name__ == "__main__":
