@@ -2,10 +2,10 @@
 Crypto RSI Extreme + EMA Cross Alert (CoinDCX USDT futures, every coin)
 -----------------------------------------------------------------------
 Both sides, per coin, on the current day (day resets 05:30 IST = 00:00 UTC):
-  BEARISH: 15-min RSI(14) crosses ABOVE 80 -> arms short.
-           Alert on first closed 5-min candle after that where EMA5 crosses BELOW EMA20.
-  BULLISH: 15-min RSI(14) crosses BELOW 20 -> arms long.
-           Alert on first closed 5-min candle after that where EMA5 crosses ABOVE EMA20.
+  BEARISH: 1-hour RSI(14) crosses ABOVE 80 -> arms short.
+           Alert on first closed 15-min candle after that where EMA5 crosses BELOW EMA20.
+  BULLISH: 1-hour RSI(14) crosses BELOW 20 -> arms long.
+           Alert on first closed 15-min candle after that where EMA5 crosses ABOVE EMA20.
   RSI is not rechecked after arming. After an alert, a fresh RSI cross is needed to re-arm.
 
 Data: CoinDCX public candles (no key needed). Telegram via TG_TOKEN / TG_CHAT_ID.
@@ -22,6 +22,7 @@ IST = ZoneInfo("Asia/Kolkata")
 UTC = dt.timezone.utc
 RSI_LEN, RSI_HI, RSI_LO = 14, 80, 20
 EMA_FAST, EMA_SLOW = 5, 20
+HTF, LTF = 60, 15   # RSI timeframe / EMA timeframe in minutes (backtest 28-Dec: 1h/15m beat 15m/5m)
 MIN_VOL_USD = float(os.environ.get("MIN_VOL_USD") or 10_000_000)  # 24h USDT turnover filter
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "crypto_state.json")
 INSTR_URL = "https://api.coindcx.com/exchange/v1/derivatives/futures/data/active_instruments"
@@ -88,13 +89,13 @@ def signals_for(c15, c5, day_start, side):
     else:
         x = c5[(f > s) & (f.shift(1) <= s.shift(1))]
     x = [t for t in x.index if t >= day_start]
-    events = sorted([(t + pd.Timedelta(minutes=15), 0, t) for t in arms] +
-                    [(t + pd.Timedelta(minutes=5), 1, t) for t in x])
+    events = sorted([(t + pd.Timedelta(minutes=HTF), 0, t) for t in arms] +
+                    [(t + pd.Timedelta(minutes=LTF), 1, t) for t in x])
     out, armed = [], None
     for close_t, kind, t in events:
         if kind == 0 and armed is None:
             armed = t
-        elif kind == 1 and armed is not None and close_t > armed + pd.Timedelta(minutes=15):
+        elif kind == 1 and armed is not None and close_t > armed + pd.Timedelta(minutes=HTF):
             out.append((armed, t, float(c5.loc[t])))
             armed = None
     return out
@@ -134,11 +135,11 @@ def main():
     pairs = instruments()
 
     def work(pair):
-        c15 = candles(pair, "15", day_start - dt.timedelta(days=3), now)
-        c5 = candles(pair, "5", day_start - dt.timedelta(hours=12), now)
+        c15 = candles(pair, str(HTF), day_start - dt.timedelta(days=6), now)
+        c5 = candles(pair, str(LTF), day_start - dt.timedelta(days=2), now)
         if c15 is None or c5 is None:
             return pair, None
-        return pair, (closed_only(c15, 15, nowt), closed_only(c5, 5, nowt))
+        return pair, (closed_only(c15, HTF, nowt), closed_only(c5, LTF, nowt))
 
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(work, pairs))
@@ -150,7 +151,7 @@ def main():
         c15, c5 = data
         if len(c15) < 40 or len(c5) < 30:
             continue
-        last = c15.iloc[-96:]
+        last = c15.iloc[-(24 * 60 // HTF):]
         if (last["volume"] * last["close"]).sum() < MIN_VOL_USD:
             continue
         c15, c5 = c15["close"], c5["close"]
@@ -163,18 +164,18 @@ def main():
                     continue
                 state["sent"].append(key)
                 # live: skip stale signals (first run / long gaps) so Telegram isn't flooded
-                if not os.environ.get("FORCE_DATE") and x_t + pd.Timedelta(minutes=5) < nowt - pd.Timedelta(minutes=20):
+                if not os.environ.get("FORCE_DATE") and x_t + pd.Timedelta(minutes=LTF) < nowt - pd.Timedelta(minutes=20):
                     continue
                 new += 1
                 # show candle CLOSE times (when the condition was confirmed)
-                a = (arm_t + pd.Timedelta(minutes=15)).tz_convert(IST)
-                xx = (x_t + pd.Timedelta(minutes=5)).tz_convert(IST)
+                a = (arm_t + pd.Timedelta(minutes=HTF)).tz_convert(IST)
+                xx = (x_t + pd.Timedelta(minutes=LTF)).tz_convert(IST)
                 if side == "bear":
                     head, cond, cross = "🔻 SHORT", "RSI>80", "EMA5 crossed below EMA20"
                 else:
                     head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
                 send(f"{head} {coin}USDT  {fmt_px(px)}\n"
-                     f"15m {cond} (close {a:%H:%M}) → 5m {cross} (close {xx:%H:%M} IST)\n"
+                     f"1h {cond} (close {a:%H:%M}) → 15m {cross} (close {xx:%H:%M} IST)\n"
                      f"https://www.tradingview.com/chart/?symbol=BINANCE:{coin}USDT.P")
 
     if not os.environ.get("FORCE_DATE"):
