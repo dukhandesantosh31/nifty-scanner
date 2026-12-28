@@ -12,6 +12,7 @@ save() {
   for i in 1 2 3; do git pull --rebase -q && git push -q && return 0; sleep 3; done
 }
 while :; do
+  git pull -q --rebase || true   # pick up code changes without restarting
   python "$SCRIPT" || echo "scan failed"
   save
   [ -n "$FORCE_DATE" ] && break

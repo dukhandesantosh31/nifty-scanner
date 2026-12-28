@@ -166,13 +166,15 @@ def main():
                 if not os.environ.get("FORCE_DATE") and x_t + pd.Timedelta(minutes=5) < nowt - pd.Timedelta(minutes=20):
                     continue
                 new += 1
-                a, xx = arm_t.tz_convert(IST), x_t.tz_convert(IST)
+                # show candle CLOSE times (when the condition was confirmed)
+                a = (arm_t + pd.Timedelta(minutes=15)).tz_convert(IST)
+                xx = (x_t + pd.Timedelta(minutes=5)).tz_convert(IST)
                 if side == "bear":
                     head, cond, cross = "🔻 SHORT", "RSI>80", "EMA5 crossed below EMA20"
                 else:
                     head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
                 send(f"{head} {coin}USDT  {fmt_px(px)}\n"
-                     f"15m {cond} at {a:%H:%M} → 5m {cross} at {xx:%H:%M} IST\n"
+                     f"15m {cond} (close {a:%H:%M}) → 5m {cross} (close {xx:%H:%M} IST)\n"
                      f"https://www.tradingview.com/chart/?symbol=BINANCE:{coin}USDT.P")
 
     if not os.environ.get("FORCE_DATE"):

@@ -155,8 +155,9 @@ def main():
                 head, cond, cross = "🔻 SHORT", "RSI>80", "EMA5 crossed below EMA20"
             else:
                 head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
+            ac, xc = arm_t + pd.Timedelta(minutes=15), x_t + pd.Timedelta(minutes=5)  # candle close times
             send(f"{head} {sym}  ₹{px:.2f}\n"
-                 f"15m {cond} at {arm_t:%H:%M} → 5m {cross} at {x_t:%H:%M}\n"
+                 f"15m {cond} (close {ac:%H:%M}) → 5m {cross} (close {xc:%H:%M})\n"
                  f"https://www.tradingview.com/chart/?symbol=NSE:{sym.replace('&', '_').replace('-', '_')}")
 
     if not os.environ.get("FORCE_DATE"):
