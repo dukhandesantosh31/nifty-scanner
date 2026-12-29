@@ -176,7 +176,7 @@ def main():
                     head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
                 send(f"{head} {coin}USDT  {fmt_px(px)}\n"
                      f"1h {cond} (close {a:%H:%M}) → 15m {cross} (close {xx:%H:%M} IST)\n"
-                     f"https://www.tradingview.com/chart/?symbol=BINANCE:{coin}USDT.P")
+                     f"https://coindcx.com/futures/B-{coin}_USDT")
 
     if not os.environ.get("FORCE_DATE"):
         json.dump(state, open(STATE_FILE, "w"))
