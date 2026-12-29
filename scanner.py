@@ -1,3 +1,4 @@
+import urllib.parse
 """
 Nifty 200 RSI Alert (both sides)
 ------------------------
@@ -158,7 +159,7 @@ def main():
             ac, xc = arm_t + pd.Timedelta(minutes=15), x_t + pd.Timedelta(minutes=5)  # candle close times
             send(f"{head} {sym}  ₹{px:.2f}\n"
                  f"15m {cond} (close {ac:%H:%M}) → 5m {cross} (close {xc:%H:%M})\n"
-                 f"https://www.tradingview.com/chart/?symbol=NSE:{sym.replace('&', '_').replace('-', '_')}")
+                 f"https://tv.dhan.co/?symbol={urllib.parse.quote(sym)}")
 
     if not os.environ.get("FORCE_DATE"):
         json.dump(state, open(STATE_FILE, "w"))
