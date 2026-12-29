@@ -1,3 +1,4 @@
+import html
 import urllib.parse
 """
 Nifty 200 RSI Alert (both sides)
@@ -83,7 +84,7 @@ def send(text):
         print("[no telegram creds] " + text)
         return
     r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
-                      data={"chat_id": chat, "text": text}, timeout=20)
+                      data={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}, timeout=20)
     print("telegram", r.status_code)
 
 
@@ -157,9 +158,11 @@ def main():
             else:
                 head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
             ac, xc = arm_t + pd.Timedelta(minutes=15), x_t + pd.Timedelta(minutes=5)  # candle close times
-            send(f"{head} {sym}  ₹{px:.2f}\n"
-                 f"15m {cond} (close {ac:%H:%M}) → 5m {cross} (close {xc:%H:%M})\n"
-                 f"https://tv.dhan.co/?symbol={urllib.parse.quote(sym)}")
+            send(f"{head} <code>{html.escape(sym)}</code>  ₹{px:.2f}\n"
+                 f"15m {html.escape(cond)} (close {ac:%H:%M}) → 5m {cross} (close {xc:%H:%M})\n"
+                 f'<a href="https://dhan.go.link/?adj_t=tunb1sj&amp;adj_deeplink=dhan%3A%2F%2FLogin&amp;adj_fallback=https%3A%2F%2Fweb.dhan.co%2F">📱 Dhan app</a> | '
+                 f'<a href="https://tv.dhan.co/?symbol={urllib.parse.quote(sym)}">🌐 Web chart</a>\n'
+                 f"(stock naam pe tap = copy, app mein search karo)")
 
     if not os.environ.get("FORCE_DATE"):
         json.dump(state, open(STATE_FILE, "w"))

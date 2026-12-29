@@ -1,3 +1,4 @@
+import html
 """
 Crypto RSI Extreme + EMA Cross Alert (CoinDCX USDT futures, every coin)
 -----------------------------------------------------------------------
@@ -106,7 +107,7 @@ def send(text):
     if not tok or not chat:
         print("[no telegram creds] " + text.replace("\n", " | ")); return
     r = S.post(f"https://api.telegram.org/bot{tok}/sendMessage",
-               data={"chat_id": chat, "text": text, "disable_web_page_preview": True}, timeout=20)
+               data={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}, timeout=20)
     print("telegram", r.status_code)
     time.sleep(0.05)
 
@@ -174,9 +175,11 @@ def main():
                     head, cond, cross = "🔻 SHORT", "RSI>80", "EMA5 crossed below EMA20"
                 else:
                     head, cond, cross = "🟢 LONG", "RSI<20", "EMA5 crossed above EMA20"
-                send(f"{head} {coin}USDT  {fmt_px(px)}\n"
-                     f"1h {cond} (close {a:%H:%M}) → 15m {cross} (close {xx:%H:%M} IST)\n"
-                     f"https://coindcx.com/futures/B-{coin}_USDT")
+                send(f"{head} <code>{coin}USDT</code>  {fmt_px(px)}\n"
+                     f"1h {html.escape(cond)} (close {a:%H:%M}) → 15m {cross} (close {xx:%H:%M} IST)\n"
+                     f'<a href="https://go.coindcx.com/futures/B-{coin}_USDT">📱 CoinDCX app</a> | '
+                     f'<a href="https://coindcx.com/futures/B-{coin}_USDT">🌐 Web chart</a>\n'
+                     f"(coin naam pe tap = copy, app mein search karo)")
 
     if not os.environ.get("FORCE_DATE"):
         json.dump(state, open(STATE_FILE, "w"))
