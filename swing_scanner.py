@@ -90,11 +90,16 @@ def tg(text):
     tok, chat = os.environ.get("TG_TOKEN"), os.environ.get("TG_CHAT_ID")
     print(text)
     if not tok or not chat: return
-    for part in [text[i:i + 3900] for i in range(0, len(text), 3900)]:
+    parts, cur = [], ""
+    for line in text.split("\n"):
+        if len(cur) + len(line) > 3800: parts.append(cur); cur = ""
+        cur += line + "\n"
+    parts.append(cur)
+    for part in parts:
         r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
                           data={"chat_id": chat, "text": part, "parse_mode": "HTML",
                                 "disable_web_page_preview": "true"}, timeout=20)
-        print("telegram", r.status_code)
+        print("telegram", r.status_code, r.text[:200] if r.status_code != 200 else "")
 
 
 def load_state():
@@ -157,7 +162,7 @@ def weekly(state, now):
     state["watch"] = {k: v for k, v in state["watch"].items() if v["week"] >= cutoff}
 
     head = (f"📊 <b>Weekly Swing Watchlist</b> — week of {hits[0]['week'] if hits else ''}\n"
-            f"EMA 8>20>50>200 (weekly) + red candle + RSI>{RSI_MIN:g}\n"
+            f"EMA 8 &gt; 20 &gt; 50 &gt; 200 (weekly) + red candle + RSI &gt; {RSI_MIN:g}\n"
             f"{len(hits)} stocks (scanned {len(data)}). Entry = red candle high, SL = its low.\n"
             f"Exit: 2 weekly closes below 8 EMA. Main entry trigger pe alert bhejunga.\n")
     lines = [f"{i}. {tv(x['sym'])}  Entry ₹{x['entry']}  SL ₹{x['stop']}  (risk {x['risk']}%, "
