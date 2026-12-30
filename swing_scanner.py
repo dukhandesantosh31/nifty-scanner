@@ -1,7 +1,7 @@
 """
 Weekly Swing Scanner (from the YouTube video "The Swing Trading Strategy I Actually Use")
 ------------------------------------------------------------------------------------
-Universe : Nifty Total Market (Nifty 500 + Microcap 250, all roughly > Rs 1,500 cr m-cap).
+Universe : F&O stocks (default, UNIVERSE=fno) or Nifty Total Market (UNIVERSE=all).
 Timeframe: WEEKLY candles.
 
 SETUP (checked on the last completed weekly candle, run Friday after close):
@@ -44,7 +44,26 @@ LIST_URLS = [
 HDRS = {"User-Agent": "Mozilla/5.0"}
 
 
+FO_URLS = ["https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv",
+           "https://archives.nseindia.com/content/fo/fo_mktlots.csv"]
+
+
+def fno():
+    for u in FO_URLS:
+        try:
+            r = requests.get(u, headers=HDRS, timeout=20); r.raise_for_status()
+            rows = [l.split(",") for l in r.text.splitlines()]
+            i = next(k for k, x in enumerate(rows) if x[0].strip().startswith("Derivatives on Individual"))
+            syms = sorted({x[1].strip() for x in rows[i + 1:] if len(x) > 2 and x[1].strip()})
+            if len(syms) > 100: return syms
+        except Exception as e:
+            print("F&O list fetch failed", u, e)
+    return sorted(l.strip() for l in open(os.path.join(HERE, "fo_list.txt")) if l.strip())
+
+
 def universe():
+    if (os.environ.get("UNIVERSE") or "fno") == "fno":
+        return fno()
     for u in LIST_URLS:
         try:
             r = requests.get(u, headers=HDRS, timeout=20); r.raise_for_status()
@@ -154,16 +173,12 @@ def weekly(state, now):
                          to=round(turnover_cr, 1), week=str(w.index[-1].date())))
 
     hits.sort(key=lambda x: x["dist"])
-    for x in hits:
-        if x["sym"] not in state["open"]:
-            state["watch"][x["sym"]] = x
-    # drop watch entries older than 2 weeks
-    cutoff = str((now - dt.timedelta(days=15)).date())
-    state["watch"] = {k: v for k, v in state["watch"].items() if v["week"] >= cutoff}
+    # each Friday's list replaces the old watchlist
+    state["watch"] = {x["sym"]: x for x in hits if x["sym"] not in state["open"]}
 
     head = (f"📊 <b>Weekly Swing Watchlist</b> — week of {hits[0]['week'] if hits else ''}\n"
             f"EMA 8 &gt; 20 &gt; 50 &gt; 200 (weekly) + red candle + RSI &gt; {RSI_MIN:g}\n"
-            f"{len(hits)} stocks (scanned {len(data)}). Entry = red candle high, SL = its low.\n"
+            f"{len(hits)} F&amp;O stocks (scanned {len(data)}). Entry = red candle high, SL = its low.\n"
             f"Exit: 2 weekly closes below 8 EMA. Main entry trigger pe alert bhejunga.\n")
     lines = [f"{i}. {tv(x['sym'])}  Entry ₹{x['entry']}  SL ₹{x['stop']}  (risk {x['risk']}%, "
              f"{x['dist']:+}% vs 8EMA, RSI {x['rsi']})" for i, x in enumerate(hits, 1)]
