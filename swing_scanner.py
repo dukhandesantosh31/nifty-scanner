@@ -147,7 +147,9 @@ def weekly(state, now):
     hits = []
     for t, w in data.items():
         sym = t[:-3]
+        wfull = w
         w = completed_weeks(w, now)
+        live = wfull.iloc[-1] if len(wfull) > len(w) else None   # current, unfinished week
         if len(w) < 30: continue
         c = w["Close"]
         e8, e20, e50, e200 = ema(c, 8), ema(c, 20), ema(c, 50), ema(c, 200)
@@ -168,6 +170,9 @@ def weekly(state, now):
         dist = (cl / e8.iloc[-1] - 1) * 100
         if dist > MAX_DIST_EMA8: continue
         risk = (h / l - 1) * 100
+        # mid-week run: skip setups this week's price already broke (SL) or already triggered
+        if live is not None and (live["Low"] < l or live["High"] >= h * 1.001):
+            continue
         hits.append(dict(sym=sym, entry=round(h * 1.001, 2), stop=round(l, 2), close=round(cl, 2),
                          rsi=round(r.iloc[-1], 1), dist=round(dist, 1), risk=round(risk, 1),
                          to=round(turnover_cr, 1), week=str(w.index[-1].date())))
