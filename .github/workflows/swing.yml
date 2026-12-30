@@ -1,0 +1,37 @@
+name: weekly-swing-scanner
+on:
+  schedule:
+    - cron: "45 10 * * 5"          # Friday 16:15 IST: weekly watchlist + exit check
+    - cron: "0,30 4-9 * * 1-5"     # Mon-Fri 9:30-15:30 IST: entry / stop-loss checks
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "weekly = send watchlist now, intraday = check triggers"
+        required: false
+        default: "weekly"
+permissions:
+  contents: write
+concurrency: swing
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python swing_scanner.py
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN || vars.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || vars.TG_CHAT_ID }}
+          MODE: ${{ github.event.schedule == '45 10 * * 5' && 'weekly' || github.event.inputs.mode || 'intraday' }}
+          RSI_MIN: ${{ vars.RSI_MIN }}
+          MAX_DIST_EMA8: ${{ vars.MAX_DIST_EMA8 }}
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add swing_state.json; git diff --cached --quiet && exit 0
+          git commit -qm "state swing"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
