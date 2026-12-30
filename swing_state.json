@@ -12,28 +12,6 @@
    "to": 96.8,
    "week": "2026-12-21"
   },
-  "AARTIPHARM": {
-   "close": 1215.6,
-   "dist": 10.0,
-   "entry": 1240.34,
-   "risk": 7.8,
-   "rsi": 73.8,
-   "stop": 1149.6,
-   "sym": "AARTIPHARM",
-   "to": 66.8,
-   "week": "2026-12-21"
-  },
-  "ACE": {
-   "close": 1323.2,
-   "dist": 3.3,
-   "entry": 1387.99,
-   "risk": 10.3,
-   "rsi": 63.8,
-   "stop": 1257.6,
-   "sym": "ACE",
-   "to": 44.2,
-   "week": "2026-12-21"
-  },
   "ANANDRATHI": {
    "close": 2480.0,
    "dist": 2.5,
@@ -67,17 +45,6 @@
    "to": 316.8,
    "week": "2026-12-21"
   },
-  "ASAHIINDIA": {
-   "close": 1143.0,
-   "dist": 1.3,
-   "entry": 1195.09,
-   "risk": 6.0,
-   "rsi": 64.6,
-   "stop": 1126.1,
-   "sym": "ASAHIINDIA",
-   "to": 11.9,
-   "week": "2026-12-21"
-  },
   "ATHERENERG": {
    "close": 2160.6,
    "dist": 9.1,
@@ -109,28 +76,6 @@
    "stop": 281.6,
    "sym": "BANKBARODA",
    "to": 331.9,
-   "week": "2026-12-21"
-  },
-  "BBOX": {
-   "close": 1021.9,
-   "dist": 5.3,
-   "entry": 1149.15,
-   "risk": 12.8,
-   "rsi": 61.9,
-   "stop": 1017.4,
-   "sym": "BBOX",
-   "to": 303.9,
-   "week": "2026-12-21"
-  },
-  "BEML": {
-   "close": 2383.5,
-   "dist": 4.9,
-   "entry": 2470.37,
-   "risk": 4.1,
-   "rsi": 67.1,
-   "stop": 2371.0,
-   "sym": "BEML",
-   "to": 205.7,
    "week": "2026-12-21"
   },
   "BHEL": {
@@ -188,17 +133,6 @@
    "to": 789.0,
    "week": "2026-12-21"
   },
-  "CPPLUS": {
-   "close": 4393.8,
-   "dist": 3.6,
-   "entry": 4481.38,
-   "risk": 7.9,
-   "rsi": 64.9,
-   "stop": 4150.1,
-   "sym": "CPPLUS",
-   "to": 77.3,
-   "week": "2026-12-21"
-  },
   "CUPID": {
    "close": 405.35,
    "dist": 0.5,
@@ -208,17 +142,6 @@
    "stop": 392.0,
    "sym": "CUPID",
    "to": 679.8,
-   "week": "2026-12-21"
-  },
-  "DIACABS": {
-   "close": 397.9,
-   "dist": 2.5,
-   "entry": 431.88,
-   "risk": 14.7,
-   "rsi": 63.8,
-   "stop": 376.3,
-   "sym": "DIACABS",
-   "to": 90.8,
    "week": "2026-12-21"
   },
   "DLF": {
@@ -232,17 +155,6 @@
    "to": 173.0,
    "week": "2026-12-21"
   },
-  "DYNAMATECH": {
-   "close": 14758.0,
-   "dist": 4.7,
-   "entry": 15395.38,
-   "risk": 6.6,
-   "rsi": 64.9,
-   "stop": 14426.0,
-   "sym": "DYNAMATECH",
-   "to": 17.3,
-   "week": "2026-12-21"
-  },
   "EICHERMOT": {
    "close": 8335.0,
    "dist": 3.2,
@@ -254,17 +166,6 @@
    "to": 346.3,
    "week": "2026-12-21"
   },
-  "EMCURE": {
-   "close": 2235.7,
-   "dist": 1.1,
-   "entry": 2317.31,
-   "risk": 7.0,
-   "rsi": 60.9,
-   "stop": 2163.3,
-   "sym": "EMCURE",
-   "to": 144.9,
-   "week": "2026-12-21"
-  },
   "ETERNAL": {
    "close": 407.15,
    "dist": 6.3,
@@ -274,17 +175,6 @@
    "stop": 394.5,
    "sym": "ETERNAL",
    "to": 880.5,
-   "week": "2026-12-21"
-  },
-  "FLUOROCHEM": {
-   "close": 5549.2,
-   "dist": 6.6,
-   "entry": 5659.95,
-   "risk": 5.3,
-   "rsi": 70.2,
-   "stop": 5369.2,
-   "sym": "FLUOROCHEM",
-   "to": 91.1,
    "week": "2026-12-21"
   },
   "GROWW": {
@@ -320,28 +210,6 @@
    "to": 1839.3,
    "week": "2026-12-21"
   },
-  "ICIL": {
-   "close": 681.85,
-   "dist": 8.9,
-   "entry": 708.81,
-   "risk": 7.8,
-   "rsi": 76.2,
-   "stop": 657.0,
-   "sym": "ICIL",
-   "to": 70.3,
-   "week": "2026-12-21"
-  },
-  "INDGN": {
-   "close": 706.15,
-   "dist": 4.8,
-   "entry": 727.23,
-   "risk": 4.3,
-   "rsi": 73.6,
-   "stop": 696.6,
-   "sym": "INDGN",
-   "to": 37.3,
-   "week": "2026-12-21"
-  },
   "INDHOTEL": {
    "close": 880.0,
    "dist": 0.1,
@@ -351,28 +219,6 @@
    "stop": 819.0,
    "sym": "INDHOTEL",
    "to": 265.5,
-   "week": "2026-12-21"
-  },
-  "ITCHOTELS": {
-   "close": 195.81,
-   "dist": 3.2,
-   "entry": 201.4,
-   "risk": 4.0,
-   "rsi": 62.9,
-   "stop": 193.47,
-   "sym": "ITCHOTELS",
-   "to": 209.5,
-   "week": "2026-12-21"
-  },
-  "JYOTICNC": {
-   "close": 1162.2,
-   "dist": 4.4,
-   "entry": 1206.2,
-   "risk": 7.4,
-   "rsi": 65.7,
-   "stop": 1122.4,
-   "sym": "JYOTICNC",
-   "to": 65.6,
    "week": "2026-12-21"
   },
   "KALYANKJIL": {
@@ -395,17 +241,6 @@
    "stop": 507.2,
    "sym": "KOTAKBANK",
    "to": 730.4,
-   "week": "2026-12-21"
-  },
-  "KPRMILL": {
-   "close": 1231.8,
-   "dist": 2.1,
-   "entry": 1259.26,
-   "risk": 5.5,
-   "rsi": 60.3,
-   "stop": 1192.0,
-   "sym": "KPRMILL",
-   "to": 41.1,
    "week": "2026-12-21"
   },
   "LENSKART": {
@@ -441,17 +276,6 @@
    "to": 164.6,
    "week": "2026-12-21"
   },
-  "MBAPL": {
-   "close": 192.28,
-   "dist": 0.8,
-   "entry": 197.2,
-   "risk": 3.1,
-   "rsi": 69.7,
-   "stop": 191.11,
-   "sym": "MBAPL",
-   "to": 13.1,
-   "week": "2026-12-21"
-  },
   "MCX": {
    "close": 3940.0,
    "dist": 2.1,
@@ -461,50 +285,6 @@
    "stop": 3931.8,
    "sym": "MCX",
    "to": 803.1,
-   "week": "2026-12-21"
-  },
-  "MEDANTA": {
-   "close": 1563.7,
-   "dist": 4.9,
-   "entry": 1620.12,
-   "risk": 7.3,
-   "rsi": 63.7,
-   "stop": 1507.8,
-   "sym": "MEDANTA",
-   "to": 55.4,
-   "week": "2026-12-21"
-  },
-  "MEESHO": {
-   "close": 266.5,
-   "dist": 3.3,
-   "entry": 273.47,
-   "risk": 5.1,
-   "rsi": 75.7,
-   "stop": 260.0,
-   "sym": "MEESHO",
-   "to": 660.0,
-   "week": "2026-12-21"
-  },
-  "METROPOLIS": {
-   "close": 631.8,
-   "dist": 5.0,
-   "entry": 674.62,
-   "risk": 9.0,
-   "rsi": 64.9,
-   "stop": 618.4,
-   "sym": "METROPOLIS",
-   "to": 23.4,
-   "week": "2026-12-21"
-  },
-  "MINDACORP": {
-   "close": 815.9,
-   "dist": 8.6,
-   "entry": 835.94,
-   "risk": 5.0,
-   "rsi": 67.3,
-   "stop": 795.2,
-   "sym": "MINDACORP",
-   "to": 65.6,
    "week": "2026-12-21"
   },
   "MOTILALOFS": {
@@ -540,61 +320,6 @@
    "to": 350.1,
    "week": "2026-12-21"
   },
-  "POONAWALLA": {
-   "close": 532.2,
-   "dist": 4.9,
-   "entry": 549.25,
-   "risk": 5.6,
-   "rsi": 61.6,
-   "stop": 519.55,
-   "sym": "POONAWALLA",
-   "to": 79.1,
-   "week": "2026-12-21"
-  },
-  "PPLPHARMA": {
-   "close": 271.21,
-   "dist": 7.7,
-   "entry": 276.44,
-   "risk": 3.8,
-   "rsi": 72.7,
-   "stop": 266.03,
-   "sym": "PPLPHARMA",
-   "to": 120.5,
-   "week": "2026-12-21"
-  },
-  "PTCIL": {
-   "close": 25465.0,
-   "dist": 0.5,
-   "entry": 27357.33,
-   "risk": 7.8,
-   "rsi": 60.1,
-   "stop": 25345.0,
-   "sym": "PTCIL",
-   "to": 106.6,
-   "week": "2026-12-21"
-  },
-  "PVRINOX": {
-   "close": 1617.6,
-   "dist": 0.1,
-   "entry": 1714.41,
-   "risk": 6.5,
-   "rsi": 68.4,
-   "stop": 1608.3,
-   "sym": "PVRINOX",
-   "to": 103.8,
-   "week": "2026-12-21"
-  },
-  "QPOWER": {
-   "close": 1694.6,
-   "dist": 4.3,
-   "entry": 1746.14,
-   "risk": 8.1,
-   "rsi": 64.3,
-   "stop": 1613.0,
-   "sym": "QPOWER",
-   "to": 41.1,
-   "week": "2026-12-21"
-  },
   "RBLBANK": {
    "close": 415.5,
    "dist": 2.7,
@@ -606,72 +331,6 @@
    "to": 198.1,
    "week": "2026-12-21"
   },
-  "RKFORGE": {
-   "close": 878.45,
-   "dist": 7.4,
-   "entry": 930.73,
-   "risk": 7.3,
-   "rsi": 66.0,
-   "stop": 866.85,
-   "sym": "RKFORGE",
-   "to": 75.9,
-   "week": "2026-12-21"
-  },
-  "RUBICON": {
-   "close": 2098.7,
-   "dist": 8.2,
-   "entry": 2201.6,
-   "risk": 7.5,
-   "rsi": 70.1,
-   "stop": 2045.9,
-   "sym": "RUBICON",
-   "to": 45.4,
-   "week": "2026-12-21"
-  },
-  "SEDEMAC": {
-   "close": 3665.9,
-   "dist": 7.7,
-   "entry": 3810.61,
-   "risk": 5.4,
-   "rsi": 72.5,
-   "stop": 3612.1,
-   "sym": "SEDEMAC",
-   "to": 41.9,
-   "week": "2026-12-21"
-  },
-  "SHADOWFAX": {
-   "close": 314.15,
-   "dist": 1.2,
-   "entry": 333.33,
-   "risk": 8.0,
-   "rsi": 66.0,
-   "stop": 308.2,
-   "sym": "SHADOWFAX",
-   "to": 99.2,
-   "week": "2026-12-21"
-  },
-  "SHREEJISPG": {
-   "close": 938.3,
-   "dist": 3.0,
-   "entry": 971.97,
-   "risk": 9.1,
-   "rsi": 76.8,
-   "stop": 890.0,
-   "sym": "SHREEJISPG",
-   "to": 108.3,
-   "week": "2026-12-21"
-  },
-  "SHYAMMETL": {
-   "close": 1258.0,
-   "dist": -1.6,
-   "entry": 1321.32,
-   "risk": 5.5,
-   "rsi": 60.2,
-   "stop": 1251.5,
-   "sym": "SHYAMMETL",
-   "to": 35.2,
-   "week": "2026-12-21"
-  },
   "SONACOMS": {
    "close": 973.95,
    "dist": 4.2,
@@ -681,17 +340,6 @@
    "stop": 961.4,
    "sym": "SONACOMS",
    "to": 167.6,
-   "week": "2026-12-21"
-  },
-  "SUDEEPPHRM": {
-   "close": 1490.6,
-   "dist": 7.4,
-   "entry": 1603.3,
-   "risk": 9.6,
-   "rsi": 67.7,
-   "stop": 1461.1,
-   "sym": "SUDEEPPHRM",
-   "to": 40.3,
    "week": "2026-12-21"
   },
   "SUNPHARMA": {
@@ -714,50 +362,6 @@
    "stop": 1651.0,
    "sym": "SYRMA",
    "to": 182.6,
-   "week": "2026-12-21"
-  },
-  "THELEELA": {
-   "close": 745.7,
-   "dist": 4.5,
-   "entry": 805.8,
-   "risk": 8.8,
-   "rsi": 69.7,
-   "stop": 740.1,
-   "sym": "THELEELA",
-   "to": 45.6,
-   "week": "2026-12-21"
-  },
-  "UNIMECH": {
-   "close": 2001.7,
-   "dist": 5.9,
-   "entry": 2128.13,
-   "risk": 8.4,
-   "rsi": 69.3,
-   "stop": 1962.1,
-   "sym": "UNIMECH",
-   "to": 36.8,
-   "week": "2026-12-21"
-  },
-  "URBANCO": {
-   "close": 200.67,
-   "dist": 7.7,
-   "entry": 209.11,
-   "risk": 7.8,
-   "rsi": 65.2,
-   "stop": 193.7,
-   "sym": "URBANCO",
-   "to": 235.3,
-   "week": "2026-12-21"
-  },
-  "WELSPUNLIV": {
-   "close": 266.9,
-   "dist": -0.5,
-   "entry": 292.24,
-   "risk": 13.1,
-   "rsi": 66.1,
-   "stop": 258.15,
-   "sym": "WELSPUNLIV",
-   "to": 105.2,
    "week": "2026-12-21"
   },
   "WOCKPHARMA": {
