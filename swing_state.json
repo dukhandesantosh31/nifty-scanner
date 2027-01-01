@@ -1,49 +1,214 @@
 {
  "open": {},
  "watch": {
+  "ACUTAAS": {
+   "close": 4312.0,
+   "dist": 3.4,
+   "entry": 4553.45,
+   "risk": 9.5,
+   "rsi": 65.5,
+   "stop": 4155.8,
+   "sym": "ACUTAAS",
+   "to": 184.2,
+   "week": "2026-12-28"
+  },
+  "ANANDRATHI": {
+   "close": 2475.0,
+   "dist": 1.8,
+   "entry": 2592.59,
+   "risk": 5.9,
+   "rsi": 71.1,
+   "stop": 2446.8,
+   "sym": "ANANDRATHI",
+   "to": 90.6,
+   "week": "2026-12-28"
+  },
+  "ATHERENERG": {
+   "close": 2104.0,
+   "dist": 4.8,
+   "entry": 2217.11,
+   "risk": 9.9,
+   "rsi": 71.3,
+   "stop": 2015.0,
+   "sym": "ATHERENERG",
+   "to": 327.4,
+   "week": "2026-12-28"
+  },
+  "AUROPHARMA": {
+   "close": 1922.6,
+   "dist": 3.2,
+   "entry": 1957.26,
+   "risk": 2.9,
+   "rsi": 73.4,
+   "stop": 1900.1,
+   "sym": "AUROPHARMA",
+   "to": 219.5,
+   "week": "2026-12-25"
+  },
   "BANKBARODA": {
-   "close": 294.5,
-   "dist": 3.9,
-   "entry": 303.4,
-   "risk": 7.6,
-   "rsi": 64.0,
-   "stop": 281.6,
+   "close": 289.55,
+   "dist": 2.7,
+   "entry": 295.29,
+   "risk": 3.3,
+   "rsi": 62.5,
+   "stop": 285.7,
    "sym": "BANKBARODA",
-   "to": 331.9,
-   "week": "2026-12-21"
+   "to": 281.4,
+   "week": "2026-12-25"
   },
   "BOSCHLTD": {
-   "close": 2900.0,
-   "dist": 7.4,
-   "entry": 3278.27,
-   "risk": 19.7,
-   "rsi": 71.4,
-   "stop": 2736.75,
+   "close": 2855.0,
+   "dist": 4.6,
+   "entry": 2902.9,
+   "risk": 5.6,
+   "rsi": 68.9,
+   "stop": 2745.0,
    "sym": "BOSCHLTD",
-   "to": 522.7,
-   "week": "2026-12-21"
+   "to": 552.0,
+   "week": "2026-12-25"
   },
-  "PNB": {
-   "close": 142.49,
-   "dist": -0.1,
-   "entry": 148.65,
-   "risk": 7.7,
-   "rsi": 62.4,
-   "stop": 137.85,
-   "sym": "PNB",
-   "to": 350.1,
-   "week": "2026-12-21"
+  "BSE": {
+   "close": 4149.9,
+   "dist": 4.0,
+   "entry": 4266.96,
+   "risk": 7.5,
+   "rsi": 63.0,
+   "stop": 3966.0,
+   "sym": "BSE",
+   "to": 1378.3,
+   "week": "2026-12-25"
+  },
+  "CIPLA": {
+   "close": 1508.3,
+   "dist": 2.0,
+   "entry": 1549.05,
+   "risk": 4.0,
+   "rsi": 62.5,
+   "stop": 1487.6,
+   "sym": "CIPLA",
+   "to": 259.0,
+   "week": "2026-12-25"
+  },
+  "DATAPATTNS": {
+   "close": 5065.0,
+   "dist": 6.7,
+   "entry": 5333.13,
+   "risk": 9.6,
+   "rsi": 63.9,
+   "stop": 4860.1,
+   "sym": "DATAPATTNS",
+   "to": 657.8,
+   "week": "2026-12-28"
+  },
+  "HAL": {
+   "close": 5433.0,
+   "dist": 2.2,
+   "entry": 5685.18,
+   "risk": 8.2,
+   "rsi": 62.0,
+   "stop": 5247.5,
+   "sym": "HAL",
+   "to": 512.0,
+   "week": "2026-12-25"
+  },
+  "ICICIBANK": {
+   "close": 1623.8,
+   "dist": 1.3,
+   "entry": 1660.66,
+   "risk": 2.9,
+   "rsi": 68.0,
+   "stop": 1612.0,
+   "sym": "ICICIBANK",
+   "to": 1544.3,
+   "week": "2026-12-25"
+  },
+  "KALYANKJIL": {
+   "close": 695.0,
+   "dist": 2.7,
+   "entry": 732.58,
+   "risk": 11.2,
+   "rsi": 62.8,
+   "stop": 658.35,
+   "sym": "KALYANKJIL",
+   "to": 610.9,
+   "week": "2026-12-28"
+  },
+  "LAURUSLABS": {
+   "close": 2687.0,
+   "dist": 3.0,
+   "entry": 2918.92,
+   "risk": 12.3,
+   "rsi": 72.1,
+   "stop": 2596.0,
+   "sym": "LAURUSLABS",
+   "to": 691.9,
+   "week": "2026-12-25"
+  },
+  "MARICO": {
+   "close": 937.05,
+   "dist": 1.4,
+   "entry": 959.86,
+   "risk": 3.8,
+   "rsi": 65.6,
+   "stop": 924.1,
+   "sym": "MARICO",
+   "to": 139.4,
+   "week": "2026-12-25"
+  },
+  "MCX": {
+   "close": 3908.5,
+   "dist": 1.6,
+   "entry": 3946.14,
+   "risk": 4.3,
+   "rsi": 66.8,
+   "stop": 3780.0,
+   "sym": "MCX",
+   "to": 731.4,
+   "week": "2026-12-25"
+  },
+  "NAVINFLUOR": {
+   "close": 11193.0,
+   "dist": 2.7,
+   "entry": 12100.09,
+   "risk": 10.9,
+   "rsi": 69.7,
+   "stop": 10901.0,
+   "sym": "NAVINFLUOR",
+   "to": 196.8,
+   "week": "2026-12-25"
+  },
+  "PETRONET": {
+   "close": 336.95,
+   "dist": 1.7,
+   "entry": 347.25,
+   "risk": 4.7,
+   "rsi": 65.4,
+   "stop": 331.25,
+   "sym": "PETRONET",
+   "to": 91.7,
+   "week": "2026-12-25"
   },
   "RBLBANK": {
-   "close": 415.5,
-   "dist": 2.7,
-   "entry": 419.52,
-   "risk": 6.2,
-   "rsi": 60.0,
-   "stop": 394.65,
+   "close": 408.4,
+   "dist": 1.4,
+   "entry": 417.67,
+   "risk": 3.6,
+   "rsi": 61.2,
+   "stop": 402.6,
    "sym": "RBLBANK",
-   "to": 198.1,
-   "week": "2026-12-21"
+   "to": 199.6,
+   "week": "2026-12-25"
+  },
+  "ZYDUSLIFE": {
+   "close": 1296.0,
+   "dist": 3.0,
+   "entry": 1321.12,
+   "risk": 3.6,
+   "rsi": 66.3,
+   "stop": 1274.4,
+   "sym": "ZYDUSLIFE",
+   "to": 156.6,
+   "week": "2026-12-25"
   }
  }
 }
